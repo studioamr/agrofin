@@ -63,10 +63,17 @@ const Q = (() => {
   // ---- resumen de un ciclo agrícola (ciclos son de duración variable: se acota por fecha inicio–fin) ----
   const inCycle = (arr, cy) => { const s = (cy && cy.start) || '0000-01-01', e = (cy && cy.end) || '9999-12-31'; return arr.filter(x => x.date >= s && x.date <= e); };
   function cycleSummary(cycle) {
-    const cy = cycle || db().cycle || {};
-    const expenses = inCycle(db().expenses, cy), harvests = inCycle(db().harvests, cy);
-    const tasks = inCycle(db().tasks, cy), applications = inCycle(db().applications, cy);
-    const orders = inCycle(db().orders, cy);
+    const cur = db().cycle || {};
+    const cy = cycle || cur;
+    // El ciclo VIGENTE, cuando no hay ciclos anteriores cerrados, abarca TODO lo registrado hasta su fin:
+    // los gastos previos al 'start' (compra de semilla, preparación, etc.) pertenecen a este primer ciclo —
+    // no hay otro ciclo al cual asignarlos. Solo al cerrar un ciclo y abrir otro empieza a acotar por fecha de inicio.
+    const esVigente = !cycle || cy === cur || (cy.id && cur.id && cy.id === cur.id);
+    const sinPrevios = !((db().cycles || []).length);
+    const rango = (esVigente && sinPrevios) ? { ...cy, start: '' } : cy;
+    const expenses = inCycle(db().expenses, rango), harvests = inCycle(db().harvests, rango);
+    const tasks = inCycle(db().tasks, rango), applications = inCycle(db().applications, rango);
+    const orders = inCycle(db().orders, rango);
     const gastos = sum(expenses, x => x.amount);
     const trabajos = sum(tasks, x => x.cost || 0);
     const aplic = sum(applications, x => x.cost || 0);
