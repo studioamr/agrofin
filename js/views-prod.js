@@ -194,7 +194,7 @@ window.Views = window.Views || {};
         return `<div class="lrow tap" data-act="editInv" data-id="${i.id}">
           <span class="lic" style="color:${k.color};background:${UI.hexA(k.color, .12)}">${UI.icon(i.kind === 'producto' ? 'sprout' : 'box', '', 17)}</span>
           <div class="grow"><div class="lt">${UI.esc(i.name)}</div>${i.note ? `<div class="ls">${UI.esc(i.note)}</div>` : ''}</div>
-          <div class="lr">${UI.num(i.qty)} <span class="muted2" style="font-weight:700;font-size:12px">${UI.esc(i.unit || '')}</span></div>
+          <div class="lr">${(Number(i.qty) || 0).toLocaleString('es-MX', { maximumFractionDigits: 2 })} <span class="muted2" style="font-weight:700;font-size:12px">${UI.esc(i.unit || '')}</span></div>
         </div>`; }).join('') : UI.empty('box', kind === 'insumo' ? 'Sin insumos' : 'Sin producto', 'Toca + para agregar.')}
     </div>`;
   };
